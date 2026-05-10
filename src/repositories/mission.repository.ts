@@ -1,12 +1,11 @@
-import { pool } from "../db.config.js";
+import { prisma } from "../db.config.js";
 
 export const findStoreById = async (storeId: number) => {
-  const [rows]: any = await pool.query(
-    "SELECT * FROM store WHERE id = ?",
-    [storeId]
-  );
-
-  return rows[0];
+  return await prisma.store.findUnique({
+    where: {
+      id: storeId,
+    },
+  });
 };
 
 export const insertMission = async (
@@ -15,51 +14,135 @@ export const insertMission = async (
   deadline: string,
   missionSpec: string
 ) => {
-  const [result]: any = await pool.query(
-    `
-    INSERT INTO mission
-    (store_id, reward, deadline, mission_spec)
-    VALUES (?, ?, ?, ?)
-    `,
-    [storeId, reward, deadline, missionSpec]
-  );
+  const mission = await prisma.mission.create({
+    data: {
+      storeId,
+      reward,
+      deadline: new Date(deadline),
+      missionSpec,
+    },
+  });
 
-  return result.insertId;
+  return mission.id;
 };
 
 export const findMissionById = async (missionId: number) => {
-  const [rows]: any = await pool.query(
-    "SELECT * FROM mission WHERE id = ?",
-    [missionId]
-  );
-
-  return rows[0];
+  return await prisma.mission.findUnique({
+    where: {
+      id: missionId,
+    },
+  });
 };
 
-export const findUserMission = async (userId: number, missionId: number) => {
-  const [rows]: any = await pool.query(
-    `
-    SELECT * FROM user_mission
-    WHERE user_id = ? AND mission_id = ?
-    `,
-    [userId, missionId]
-  );
-
-  return rows[0];
+export const findUserMission = async (
+  userId: number,
+  missionId: number
+) => {
+  return await prisma.userMission.findUnique({
+    where: {
+      userId_missionId: {
+        userId,
+        missionId,
+      },
+    },
+  });
 };
 
 export const insertUserMission = async (
   userId: number,
   missionId: number
 ) => {
-  const [result]: any = await pool.query(
-    `
-    INSERT INTO user_mission
-    (user_id, mission_id, status)
-    VALUES (?, ?, 'ONGOING')
-    `,
-    [userId, missionId]
-  );
+  const userMission = await prisma.userMission.create({
+    data: {
+      userId,
+      missionId,
+      status: "ONGOING",
+    },
+  });
 
-  return result.insertId;
+  return userMission.id;
+};
+
+export const findStoreMissions = async (
+  storeId: number,
+  cursor: number
+) => {
+  return await prisma.mission.findMany({
+    where: {
+      storeId,
+      id: {
+        gt: cursor,
+      },
+    },
+    select: {
+      id: true,
+      reward: true,
+      deadline: true,
+      missionSpec: true,
+      store: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      id: "asc",
+    },
+    take: 5,
+  });
+};
+
+export const findOngoingUserMissions = async (
+  userId: number,
+  cursor: number
+) => {
+  return await prisma.userMission.findMany({
+    where: {
+      userId,
+      status: "ONGOING",
+      id: {
+        gt: cursor,
+      },
+    },
+    select: {
+      id: true,
+      status: true,
+      mission: {
+        select: {
+          id: true,
+          reward: true,
+          deadline: true,
+          missionSpec: true,
+          store: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      },
+    },
+    orderBy: {
+      id: "asc",
+    },
+    take: 5,
+  });
+};
+
+export const completeUserMission = async (
+  userId: number,
+  missionId: number
+) => {
+  return await prisma.userMission.update({
+    where: {
+      userId_missionId: {
+        userId,
+        missionId,
+      },
+    },
+    data: {
+      status: "COMPLETE",
+    },
+  });
 };

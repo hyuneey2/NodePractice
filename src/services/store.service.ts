@@ -1,4 +1,8 @@
-import { findRegionById, insertStore } from "../repositories/store.repository.js";
+import {
+  findRegionById,
+  insertStore,
+  getAllStoreReviews,
+} from "../repositories/store.repository.js";
 
 export const createStoreService = async (regionId: number, body: any) => {
   const { name, address } = body;
@@ -20,4 +24,24 @@ export const createStoreService = async (regionId: number, body: any) => {
   const storeId = await insertStore(regionId, name, address);
 
   return { storeId };
+};
+
+export const listStoreReviews = async (
+  storeId: number,
+  cursor: number
+) => {
+  const reviews = await getAllStoreReviews(storeId, cursor);
+
+  return responseFromReviews(reviews);
+};
+
+const responseFromReviews = (reviews: any[]) => {
+  const lastReview = reviews[reviews.length - 1];
+
+  return {
+    data: reviews,
+    pagination: {
+      cursor: lastReview ? lastReview.id : null,
+    },
+  };
 };

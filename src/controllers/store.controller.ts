@@ -1,18 +1,44 @@
-import { Request, Response } from "express";
-import { createStoreService } from "../services/store.service.js";
+import { Request, Response, NextFunction } from "express";
+import {
+  createStoreService,
+  listStoreReviews,
+} from "../services/store.service.js";
 
-export const createStore = async (req: Request, res: Response) => {
+export const createStore = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
   try {
     const regionId = Number(req.params.regionId);
     const result = await createStoreService(regionId, req.body);
 
-    return res.status(201).json({
+    res.status(201).json({
       message: "가게 추가 성공",
       result,
     });
-  } catch (error: any) {
-    return res.status(error.statusCode || 500).json({
-      message: error.message || "서버 오류가 발생했습니다.",
-    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const handleListStoreReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const storeId = parseInt(req.params.storeId as string, 10);
+
+    const cursor =
+      typeof req.query.cursor === "string"
+        ? parseInt(req.query.cursor, 10)
+        : 0;
+
+    const reviews = await listStoreReviews(storeId, cursor);
+
+    res.status(200).json(reviews);
+  } catch (err) {
+    next(err);
   }
 };

@@ -1,12 +1,11 @@
-import { pool } from "../db.config.js";
+import { prisma } from "../db.config.js";
 
 export const findStoreById = async (storeId: number) => {
-  const [rows]: any = await pool.query(
-    "SELECT * FROM store WHERE id = ?",
-    [storeId]
-  );
-
-  return rows[0];
+  return await prisma.store.findUnique({
+    where: {
+      id: storeId,
+    },
+  });
 };
 
 export const insertReview = async (
@@ -15,14 +14,44 @@ export const insertReview = async (
   score: number,
   body: string
 ) => {
-  const [result]: any = await pool.query(
-    `
-    INSERT INTO review
-    (user_id, store_id, score, body)
-    VALUES (?, ?, ?, ?)
-    `,
-    [userId, storeId, score, body]
-  );
+  const review = await prisma.review.create({
+    data: {
+      userId,
+      storeId,
+      score,
+      body,
+    },
+  });
 
-  return result.insertId;
+  return review.id;
+};
+
+export const findReviewsByUserId = async (
+  userId: number,
+  cursor: number
+) => {
+  return await prisma.review.findMany({
+    where: {
+      userId,
+      id: {
+        gt: cursor,
+      },
+    },
+    select: {
+      id: true,
+      score: true,
+      body: true,
+      createdAt: true,
+      store: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    orderBy: {
+      id: "asc",
+    },
+    take: 5,
+  });
 };

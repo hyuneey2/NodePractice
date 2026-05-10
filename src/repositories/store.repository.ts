@@ -1,27 +1,61 @@
-import { pool } from "../db.config.js";
+import { prisma } from "../db.config.js";
 
 export const findRegionById = async (regionId: number) => {
-  const [rows]: any = await pool.query(
-    "SELECT * FROM region WHERE id = ?",
-    [regionId]
-  );
-
-  return rows[0];
+  return await prisma.region.findUnique({
+    where: {
+      id: regionId,
+    },
+  });
 };
 
 export const insertStore = async (
   regionId: number,
   name: string,
-  address: string
+  address?: string
 ) => {
-  const [result]: any = await pool.query(
-    `
-    INSERT INTO store
-    (region_id, name, address)
-    VALUES (?, ?, ?)
-    `,
-    [regionId, name, address]
-  );
+  const store = await prisma.store.create({
+    data: {
+      regionId,
+      name,
+      address,
+    },
+  });
 
-  return result.insertId;
+  return store.id;
+};
+
+export const getAllStoreReviews = async (
+  storeId: number,
+  cursor: number
+) => {
+  return await prisma.review.findMany({
+    select: {
+      id: true,
+      score: true,
+      body: true,
+      createdAt: true,
+      store: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+      user: {
+        select: {
+          id: true,
+          name: true,
+        },
+      },
+    },
+    where: {
+      storeId,
+      id: {
+        gt: cursor,
+      },
+    },
+    orderBy: {
+      id: "asc",
+    },
+    take: 5,
+  });
 };
