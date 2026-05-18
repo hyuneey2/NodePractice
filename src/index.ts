@@ -1,6 +1,8 @@
 import dotenv from "dotenv";
-import express, { Express, Request, Response, NextFunction } from "express"; // NextFunction 추가
+import express, { Express, Request, Response, NextFunction } from "express";
 import cors from "cors";
+import morgan from "morgan";
+import cookieParser from "cookie-parser";
 import { RegisterRoutes } from "./generated/routes.js";
 import { AppError } from "./common/errors/app.error.js";
 
@@ -22,6 +24,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 
 app.use(cors());
 app.use(express.static("public"));
+
+app.use(morgan("dev"));
+app.use(cookieParser());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
