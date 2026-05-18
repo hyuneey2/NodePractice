@@ -1,30 +1,47 @@
 import dotenv from "dotenv";
-import express, { Express, Request, Response } from "express";
+import express, { Express, Request, Response, NextFunction } from "express"; // NextFunction 추가
 import cors from "cors";
-
-import userRouter from "./routes/user.route.js";
-import storeRouter from "./routes/store.route.js";
-import reviewRouter from "./routes/review.route.js";
-import missionRouter from "./routes/mission.route.js";
+import { RegisterRoutes } from "./generated/routes.js";
+import { AppError } from "./common/errors/app.error.js";
 
 dotenv.config();
 
 const app: Express = express();
 const port = process.env.PORT || 3000;
 
+app.use((req: Request, res: Response, next: NextFunction) => {
+  (res as any).error = function ({ errorCode = null, message = null, data = null }) {
+    return this.json({
+      resultType: "FAILED",
+      error: { errorCode, reason: message, data },
+      success: null,
+    });
+  };
+  next();
+});
+
 app.use(cors());
 app.use(express.static("public"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World! This is TypeScript Server!");
-});
+const router = express.Router();
+RegisterRoutes(router); 
+app.use("/api/v1", router);
 
-app.use("/api/v1/users", userRouter);
-app.use("/api/v1", storeRouter);
-app.use("/api/v1", reviewRouter);
-app.use("/api/v1", missionRouter);
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  const statusCode = err.statusCode || 500;
+  const errorCode = err.errorCode || "unknown";
+  const message = err.message || "서버 내부 오류가 발생했습니다.";
+  const data = err.data || null;
+
+  res.status(statusCode);
+  (res as any).error({ errorCode, message, data });
+});
 
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
