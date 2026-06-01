@@ -98,3 +98,115 @@ export interface UserSignUpResponse {
    */
   preferences: string[];
 }
+
+/**
+ * 내 정보 수정 요청 DTO
+ *
+ * Google 로그인 등으로 가입된 사용자가 나중에 부족한 정보를 채울 때 사용합니다.
+ */
+export interface UserUpdateMyInfoRequest {
+  /**
+   * 유저 이름
+   *
+   * @example "홍길동"
+   */
+  name?: string;
+
+  /**
+   * 유저 성별
+   *
+   * @example "male"
+   */
+  gender?: string;
+
+  /**
+   * 유저 생년월일
+   *
+   * @example "2000-01-01"
+   */
+  birth?: string;
+
+  /**
+   * 유저 기본 주소
+   *
+   * @example "서울특별시 강남구 테헤란로 123"
+   */
+  address?: string;
+
+  /**
+   * 유저 상세 주소
+   *
+   * @example "101동 202호"
+   */
+  detailAddress?: string;
+
+  /**
+   * 유저 전화번호
+   *
+   * @example "010-1234-5678"
+   */
+  phoneNumber?: string;
+}
+
+/**
+ * 내 정보 수정 응답 DTO
+ *
+ * 수정된 사용자 정보를 반환합니다.
+ */
+export interface UserUpdateMyInfoResponse {
+  /**
+   * 유저 ID
+   *
+   * @example 1
+   */
+  id: number;
+
+  /**
+   * 유저 이메일
+   *
+   * @example "test@example.com"
+   */
+  email: string;
+
+  /**
+   * 유저 이름
+   *
+   * @example "홍길동"
+   */
+  name: string | null;
+
+  /**
+   * 유저 성별
+   *
+   * @example "male"
+   */
+  gender: string | null;
+
+  /**
+   * 유저 생년월일
+   *
+   * @example "2000-01-01"
+   */
+  birth: Date | null;
+
+  /**
+   * 유저 기본 주소
+   *
+   * @example "서울특별시 강남구 테헤란로 123"
+   */
+  address: string | null;
+
+  /**
+   * 유저 상세 주소
+   *
+   * @example "101동 202호"
+   */
+  detailAddress: string | null;
+
+  /**
+   * 유저 전화번호
+   *
+   * @example "010-1234-5678"
+   */
+  phoneNumber: string | null;
+}

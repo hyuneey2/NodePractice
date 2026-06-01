@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Middlewares,
+  Patch,
   Post,
   Produces,
   Request,
@@ -12,11 +13,14 @@ import {
   Route,
 } from "tsoa";
 import { Request as ExpressRequest } from "express";
+import passport from "passport";
 
-import { SignupUser } from "../services/user.service.js";
+import { SignupUser, UpdateMyInfo } from "../services/user.service.js";
 import {
   UserSignUpRequest,
   UserSignUpResponse,
+  UserUpdateMyInfoRequest,
+  UserUpdateMyInfoResponse,
 } from "../dtos/user.dto.js";
 import { authorizeUser } from "../common/middlewares/auth.middlewares.js";
 import {
@@ -42,6 +46,26 @@ export class UserController extends Controller {
     const result = await SignupUser(body);
 
     this.setStatus(201);
+
+    return success(result);
+  }
+
+  /**
+   * 로그인한 유저의 정보를 수정한다.
+   * @summary 내 정보 수정 API
+   * @param body 수정할 유저 정보
+   */
+  @Patch("me")
+  @Middlewares(passport.authenticate("jwt", { session: false }))
+  @SuccessResponse("200", "OK")
+  @Response<ApiResponse<null>>(401, "로그인 필요")
+  public async updateMe(
+    @Request() req: ExpressRequest,
+    @Body() body: UserUpdateMyInfoRequest
+  ): Promise<ApiResponse<UserUpdateMyInfoResponse>> {
+    const loginUser = req.user as { id: number };
+
+    const result = await UpdateMyInfo(loginUser.id, body);
 
     return success(result);
   }

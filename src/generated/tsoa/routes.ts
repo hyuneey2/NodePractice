@@ -4,19 +4,19 @@
 import type { TsoaRoute } from '@tsoa/runtime';
 import {  fetchMiddlewares, ExpressTemplateService } from '@tsoa/runtime';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { UserController } from '../../controllers/user.controller.js';
+import { UserController } from './../../controllers/user.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { RegionStoreController } from '../../controllers/store.controller.js';
+import { RegionStoreController } from './../../controllers/store.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { StoreController } from '../../controllers/store.controller.js';
+import { StoreController } from './../../controllers/store.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { ReviewController } from '../../controllers/review.controller.js';
+import { ReviewController } from './../../controllers/review.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { StoreMissionController } from '../../controllers/mission.controller.js';
+import { StoreMissionController } from './../../controllers/mission.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { MissionController } from '../../controllers/mission.controller.js';
+import { MissionController } from './../../controllers/mission.controller.js';
 // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
-import { UserMissionController } from '../../controllers/mission.controller.js';
+import { UserMissionController } from './../../controllers/mission.controller.js';
 import type { Request as ExRequest, Response as ExResponse, RequestHandler, Router } from 'express';
 
 
@@ -65,6 +65,44 @@ const models: TsoaRoute.Models = {
             "detailAddress": {"dataType":"string"},
             "phoneNumber": {"dataType":"string","required":true},
             "preferences": {"dataType":"array","array":{"dataType":"double"},"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UserUpdateMyInfoResponse": {
+        "dataType": "refObject",
+        "properties": {
+            "id": {"dataType":"double","required":true},
+            "email": {"dataType":"string","required":true},
+            "name": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "gender": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "birth": {"dataType":"union","subSchemas":[{"dataType":"datetime"},{"dataType":"enum","enums":[null]}],"required":true},
+            "address": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "detailAddress": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+            "phoneNumber": {"dataType":"union","subSchemas":[{"dataType":"string"},{"dataType":"enum","enums":[null]}],"required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "ApiResponse_UserUpdateMyInfoResponse_": {
+        "dataType": "refObject",
+        "properties": {
+            "resultType": {"dataType":"enum","enums":["SUCCESS"],"required":true},
+            "error": {"dataType":"enum","enums":[null],"required":true},
+            "data": {"ref":"UserUpdateMyInfoResponse","required":true},
+        },
+        "additionalProperties": false,
+    },
+    // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+    "UserUpdateMyInfoRequest": {
+        "dataType": "refObject",
+        "properties": {
+            "name": {"dataType":"string"},
+            "gender": {"dataType":"string"},
+            "birth": {"dataType":"string"},
+            "address": {"dataType":"string"},
+            "detailAddress": {"dataType":"string"},
+            "phoneNumber": {"dataType":"string"},
         },
         "additionalProperties": false,
     },
@@ -124,7 +162,7 @@ export function RegisterRoutes(app: Router) {
         const argsUserController_signup: Record<string, TsoaRoute.ParameterSchema> = {
                 body: {"in":"body","name":"body","required":true,"ref":"UserSignUpRequest"},
         };
-        app.post('/api/v1/users/signup',
+        app.post('/users/signup',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.signup)),
 
@@ -151,9 +189,40 @@ export function RegisterRoutes(app: Router) {
             }
         });
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+        const argsUserController_updateMe: Record<string, TsoaRoute.ParameterSchema> = {
+                req: {"in":"request","name":"req","required":true,"dataType":"object"},
+                body: {"in":"body","name":"body","required":true,"ref":"UserUpdateMyInfoRequest"},
+        };
+        app.patch('/users/me',
+            ...(fetchMiddlewares<RequestHandler>(UserController)),
+            ...(fetchMiddlewares<RequestHandler>(UserController.prototype.updateMe)),
+
+            async function UserController_updateMe(request: ExRequest, response: ExResponse, next: any) {
+
+            // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+
+            let validatedArgs: any[] = [];
+            try {
+                validatedArgs = templateService.getValidatedArgs({ args: argsUserController_updateMe, request, response });
+
+                const controller = new UserController();
+
+              await templateService.apiHandler({
+                methodName: 'updateMe',
+                controller,
+                response,
+                next,
+                validatedArgs,
+                successStatus: 200,
+              });
+            } catch (err) {
+                return next(err);
+            }
+        });
+        // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         const argsUserController_handleGuestPage: Record<string, TsoaRoute.ParameterSchema> = {
         };
-        app.get('/api/v1/users/guest',
+        app.get('/users/guest',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.handleGuestPage)),
 
@@ -182,7 +251,7 @@ export function RegisterRoutes(app: Router) {
         // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
         const argsUserController_handleLoginPage: Record<string, TsoaRoute.ParameterSchema> = {
         };
-        app.get('/api/v1/users/login',
+        app.get('/users/login',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.handleLoginPage)),
 
@@ -212,7 +281,7 @@ export function RegisterRoutes(app: Router) {
         const argsUserController_handleMypage: Record<string, TsoaRoute.ParameterSchema> = {
                 req: {"in":"request","name":"req","required":true,"dataType":"object"},
         };
-        app.get('/api/v1/users/mypage',
+        app.get('/users/mypage',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.handleMypage)),
 
@@ -242,7 +311,7 @@ export function RegisterRoutes(app: Router) {
         const argsUserController_handleSetLogin: Record<string, TsoaRoute.ParameterSchema> = {
                 req: {"in":"request","name":"req","required":true,"dataType":"object"},
         };
-        app.get('/api/v1/users/set-login',
+        app.get('/users/set-login',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.handleSetLogin)),
 
@@ -272,7 +341,7 @@ export function RegisterRoutes(app: Router) {
         const argsUserController_handleSetLogout: Record<string, TsoaRoute.ParameterSchema> = {
                 req: {"in":"request","name":"req","required":true,"dataType":"object"},
         };
-        app.get('/api/v1/users/set-logout',
+        app.get('/users/set-logout',
             ...(fetchMiddlewares<RequestHandler>(UserController)),
             ...(fetchMiddlewares<RequestHandler>(UserController.prototype.handleSetLogout)),
 
@@ -303,7 +372,7 @@ export function RegisterRoutes(app: Router) {
                 regionId: {"in":"path","name":"regionId","required":true,"dataType":"double"},
                 body: {"in":"body","name":"body","required":true,"dataType":"any"},
         };
-        app.post('/api/v1/regions/:regionId/stores',
+        app.post('/regions/:regionId/stores',
             ...(fetchMiddlewares<RequestHandler>(RegionStoreController)),
             ...(fetchMiddlewares<RequestHandler>(RegionStoreController.prototype.createStore)),
 
@@ -334,7 +403,7 @@ export function RegisterRoutes(app: Router) {
                 storeId: {"in":"path","name":"storeId","required":true,"dataType":"double"},
                 cursor: {"in":"query","name":"cursor","dataType":"double"},
         };
-        app.get('/api/v1/stores/:storeId/reviews',
+        app.get('/stores/:storeId/reviews',
             ...(fetchMiddlewares<RequestHandler>(StoreController)),
             ...(fetchMiddlewares<RequestHandler>(StoreController.prototype.handleListStoreReviews)),
 
@@ -365,7 +434,7 @@ export function RegisterRoutes(app: Router) {
                 storeId: {"in":"path","name":"storeId","required":true,"dataType":"double"},
                 body: {"in":"body","name":"body","required":true,"dataType":"any"},
         };
-        app.post('/api/v1/stores/:storeId/reviews',
+        app.post('/stores/:storeId/reviews',
             ...(fetchMiddlewares<RequestHandler>(ReviewController)),
             ...(fetchMiddlewares<RequestHandler>(ReviewController.prototype.createReview)),
 
@@ -396,7 +465,7 @@ export function RegisterRoutes(app: Router) {
                 storeId: {"in":"path","name":"storeId","required":true,"dataType":"double"},
                 body: {"in":"body","name":"body","required":true,"dataType":"any"},
         };
-        app.post('/api/v1/stores/:storeId/missions',
+        app.post('/stores/:storeId/missions',
             ...(fetchMiddlewares<RequestHandler>(StoreMissionController)),
             ...(fetchMiddlewares<RequestHandler>(StoreMissionController.prototype.createMission)),
 
@@ -427,7 +496,7 @@ export function RegisterRoutes(app: Router) {
                 storeId: {"in":"path","name":"storeId","required":true,"dataType":"double"},
                 cursor: {"in":"query","name":"cursor","dataType":"double"},
         };
-        app.get('/api/v1/stores/:storeId/missions',
+        app.get('/stores/:storeId/missions',
             ...(fetchMiddlewares<RequestHandler>(StoreMissionController)),
             ...(fetchMiddlewares<RequestHandler>(StoreMissionController.prototype.listStoreMissions)),
 
@@ -457,7 +526,7 @@ export function RegisterRoutes(app: Router) {
         const argsMissionController_challengeMission: Record<string, TsoaRoute.ParameterSchema> = {
                 missionId: {"in":"path","name":"missionId","required":true,"dataType":"double"},
         };
-        app.post('/api/v1/missions/:missionId/challenge',
+        app.post('/missions/:missionId/challenge',
             ...(fetchMiddlewares<RequestHandler>(MissionController)),
             ...(fetchMiddlewares<RequestHandler>(MissionController.prototype.challengeMission)),
 
@@ -488,7 +557,7 @@ export function RegisterRoutes(app: Router) {
                 userId: {"in":"path","name":"userId","required":true,"dataType":"double"},
                 cursor: {"in":"query","name":"cursor","dataType":"double"},
         };
-        app.get('/api/v1/users/:userId/missions/ongoing',
+        app.get('/users/:userId/missions/ongoing',
             ...(fetchMiddlewares<RequestHandler>(UserMissionController)),
             ...(fetchMiddlewares<RequestHandler>(UserMissionController.prototype.listOngoingMissions)),
 
@@ -519,7 +588,7 @@ export function RegisterRoutes(app: Router) {
                 userId: {"in":"path","name":"userId","required":true,"dataType":"double"},
                 missionId: {"in":"path","name":"missionId","required":true,"dataType":"double"},
         };
-        app.patch('/api/v1/users/:userId/missions/:missionId/complete',
+        app.patch('/users/:userId/missions/:missionId/complete',
             ...(fetchMiddlewares<RequestHandler>(UserMissionController)),
             ...(fetchMiddlewares<RequestHandler>(UserMissionController.prototype.completeMission)),
 
